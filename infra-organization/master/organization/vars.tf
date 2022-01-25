@@ -15,33 +15,33 @@ variable "aws_default_region" {
 }
 
 variable "org_name" {
-    default = "example-org"
+    default = "put info here!"
 }
 
 variable "terraform_state_bucket" {
-    default = "example-org"
+    default = "put info here!"
 }
 variable "terraform_state_dynamodb_table" {
-    default = "example-org"
+    default = "put info here!"
 }
 
 variable "security_acct_email" {
-    default = "admin@example.com"
+    default = "security@example.com"
 }
 
 variable "prod_acct_email" {
-    default = "admin@example.com"
+    default = "prod@example.com"
 }
 
 variable "stage_acct_email" {
-    default = "admin@example.com"
+    default = "stage@example.com"
 }
 
 variable "dev_acct_email" {
-    default = "admin@example.com"
+    default = "dev@example.com"
 }
 
 variable "shared_acct_email" {
-    default = "admin@example.com"
+    default = "shared@example.com"
 }
 

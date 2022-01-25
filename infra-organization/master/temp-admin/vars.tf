@@ -9,7 +9,7 @@ variable "aws_default_region" {
 }
 
 variable "terraform_state_bucket" {
-    default = "example-org"
+    default = "put info here!"
 }
 
 variable "terraform_state_bucket_region" {
