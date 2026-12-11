@@ -1,7 +1,8 @@
 
 
 module "nat_instance_label" {
-  source = "git::https://github.com/cloudposse/terraform-null-label.git?ref=tags/0.19.2"
+  source  = "cloudposse/label/null"
+  version = "0.25.0"
 
   attributes = ["nat", "instance"]
 
@@ -98,8 +99,8 @@ resource "aws_instance" "nat_instance" {
 }
 
 resource "aws_eip" "nat_instance" {
-  count = local.enabled ? local.nat_instance_eip_count : 0
-  vpc   = true
+  count  = local.enabled ? local.nat_instance_eip_count : 0
+  domain = "vpc"
   tags = merge(
     module.nat_instance_label.tags,
     {
@@ -119,9 +120,9 @@ resource "aws_eip_association" "nat_instance" {
 }
 
 resource "aws_route" "nat_instance" {
-  count          = local.enabled ? local.nat_instance_count : 0
-  route_table_id = element(aws_route_table.private.*.id, count.index)
-  instance_id    = element(aws_instance.nat_instance.*.id, count.index)
+  count                = local.enabled ? local.nat_instance_count : 0
+  route_table_id       = element(aws_route_table.private.*.id, count.index)
+  network_interface_id = element(aws_instance.nat_instance.*.primary_network_interface_id, count.index)
   # Lab/demo CIDR: restrict this to trusted networks before production use.
   destination_cidr_block = "0.0.0.0/0"
   depends_on             = [aws_route_table.private]

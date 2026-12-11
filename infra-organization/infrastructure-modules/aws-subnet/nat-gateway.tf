@@ -1,5 +1,6 @@
 module "nat_label" {
-  source = "git::https://github.com/cloudposse/terraform-null-label.git?ref=tags/0.19.2"
+  source  = "cloudposse/label/null"
+  version = "0.25.0"
 
   attributes = ["nat"]
 
@@ -14,8 +15,8 @@ locals {
 }
 
 resource "aws_eip" "default" {
-  count = local.enabled ? local.nat_gateway_eip_count : 0
-  vpc   = true
+  count  = local.enabled ? local.nat_gateway_eip_count : 0
+  domain = "vpc"
 
   tags = merge(
     module.private_label.tags,

@@ -1,10 +1,11 @@
 module "private_label" {
-  source = "git::https://github.com/cloudposse/terraform-null-label.git?ref=tags/0.19.2"
+  source  = "cloudposse/label/null"
+  version = "0.25.0"
 
   attributes = ["private"]
   tags = merge(
     var.private_subnets_additional_tags,
-    map(var.subnet_type_tag_key, format(var.subnet_type_tag_value_format, "private"))
+    { (var.subnet_type_tag_key) = format(var.subnet_type_tag_value_format, "private") }
   )
 
   context = module.this.context

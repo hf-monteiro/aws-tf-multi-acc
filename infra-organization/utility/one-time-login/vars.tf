@@ -6,7 +6,9 @@ variable "keybase" {
   description = "Enter the keybase profile to encrypt the temporary password (to decrypt: terraform output temp_password | base64 --decode | keybase pgp decrypt)"
 }
 
-variable "infosec_acct_id" {}
+variable "security_acct_id" {
+  description = "Account ID of the security account where the user lives"
+}
 variable "aws_default_region" {
   default = "us-east-1"
 }
