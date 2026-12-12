@@ -1,3 +1,9 @@
-variable "account_name" {}
-variable "account_id" {}
-variable "role" {}
+variable "account_name" {
+  type = string
+}
+variable "account_id" {
+  type = string
+}
+variable "role" {
+  type = string
+}

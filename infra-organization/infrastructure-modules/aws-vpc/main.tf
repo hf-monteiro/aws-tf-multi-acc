@@ -26,19 +26,19 @@ resource "aws_vpc" "default" {
 # If `aws_default_security_group` is not defined, it would be created implicitly with access `0.0.0.0/0`
 resource "aws_default_security_group" "default" {
   count  = local.enable_default_security_group_with_custom_rules
-  vpc_id = join("", aws_vpc.default.*.id)
+  vpc_id = join("", aws_vpc.default[*].id)
 
   tags = merge(module.label.tags, { Name = "Default Security Group" })
 }
 
 resource "aws_internet_gateway" "default" {
   count  = local.enable_internet_gateway
-  vpc_id = join("", aws_vpc.default.*.id)
+  vpc_id = join("", aws_vpc.default[*].id)
   tags   = module.label.tags
 }
 
 resource "aws_vpc_ipv4_cidr_block_association" "default" {
   for_each   = toset(local.additional_cidr_blocks)
-  vpc_id     = join("", aws_vpc.default.*.id)
+  vpc_id     = join("", aws_vpc.default[*].id)
   cidr_block = each.key
 }

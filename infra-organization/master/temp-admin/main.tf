@@ -23,47 +23,6 @@ provider "aws" {
   region = var.aws_default_region
 }
 
-provider "aws" {
-  alias = "assume_prod"
-
-
-  assume_role {
-    role_arn = "arn:aws:iam::${data.terraform_remote_state.organization.outputs.prod_acct_id}:role/OrganizationAccountAccessRole"
-  }
-
-  region = var.aws_default_region
-}
-
-provider "aws" {
-  alias = "assume_stage"
-
-  assume_role {
-    role_arn = "arn:aws:iam::${data.terraform_remote_state.organization.outputs.stage_acct_id}:role/OrganizationAccountAccessRole"
-  }
-
-  region = var.aws_default_region
-}
-
-provider "aws" {
-  alias = "assume_dev"
-
-  assume_role {
-    role_arn = "arn:aws:iam::${data.terraform_remote_state.organization.outputs.dev_acct_id}:role/OrganizationAccountAccessRole"
-  }
-
-  region = var.aws_default_region
-}
-
-provider "aws" {
-  alias = "assume_shared"
-
-  assume_role {
-    role_arn = "arn:aws:iam::${data.terraform_remote_state.organization.outputs.shared_acct_id}:role/OrganizationAccountAccessRole"
-  }
-
-  region = var.aws_default_region
-}
-
 resource "aws_iam_user" "temp_admin" {
   name          = "temp-admin"
   force_destroy = true
