@@ -1,11 +1,3 @@
-provider "aws" {
-  region = var.region
-  alias  = "shared"
-
-  assume_role {
-    role_arn = "arn:aws:iam::${data.terraform_remote_state.organization.outputs.shared_acct_id}:role/Administrator"
-  }
-}
 
 provider "aws" {
   region = var.region
