@@ -1,7 +1,8 @@
 
 
 module "nat_instance_label" {
-  source = "git::https://github.com/cloudposse/terraform-null-label.git?ref=tags/0.19.2"
+  source  = "cloudposse/label/null"
+  version = "0.25.0"
 
   attributes = ["nat", "instance"]
 
@@ -9,11 +10,11 @@ module "nat_instance_label" {
 }
 
 locals {
-  cidr_block               = var.cidr_block != "" ? var.cidr_block : join("", data.aws_vpc.default.*.cidr_block)
+  cidr_block               = var.cidr_block != "" ? var.cidr_block : join("", data.aws_vpc.default[*].cidr_block)
   nat_instance_enabled     = var.nat_instance_enabled ? 1 : 0
   nat_instance_count       = var.nat_instance_enabled && !local.use_existing_eips ? length(var.availability_zones) : 0
   nat_instance_eip_count   = local.use_existing_eips ? 0 : local.nat_instance_count
-  instance_eip_allocations = local.use_existing_eips ? data.aws_eip.nat_ips.*.id : aws_eip.nat_instance.*.id
+  instance_eip_allocations = local.use_existing_eips ? data.aws_eip.nat_ips[*].id : aws_eip.nat_instance[*].id
 }
 
 resource "aws_security_group" "nat_instance" {
@@ -32,7 +33,7 @@ resource "aws_security_group_rule" "nat_instance_egress" {
   protocol    = "-1"
   # Lab/demo CIDR: restrict this to trusted networks before production use.
   cidr_blocks       = ["0.0.0.0/0"] #tfsec:ignore:AWS007
-  security_group_id = join("", aws_security_group.nat_instance.*.id)
+  security_group_id = join("", aws_security_group.nat_instance[*].id)
   type              = "egress"
 }
 
@@ -43,7 +44,7 @@ resource "aws_security_group_rule" "nat_instance_ingress" {
   to_port           = 0
   protocol          = "-1"
   cidr_blocks       = [local.cidr_block]
-  security_group_id = join("", aws_security_group.nat_instance.*.id)
+  security_group_id = join("", aws_security_group.nat_instance[*].id)
   type              = "ingress"
 }
 
@@ -74,9 +75,9 @@ data "aws_ami" "nat_instance" {
 // https://dzone.com/articles/nat-instance-vs-nat-gateway
 resource "aws_instance" "nat_instance" {
   count                  = local.enabled ? local.nat_instance_count : 0
-  ami                    = join("", data.aws_ami.nat_instance.*.id)
+  ami                    = join("", data.aws_ami.nat_instance[*].id)
   instance_type          = var.nat_instance_type
-  subnet_id              = element(aws_subnet.public.*.id, count.index)
+  subnet_id              = element(aws_subnet.public[*].id, count.index)
   vpc_security_group_ids = [aws_security_group.nat_instance[0].id]
 
   tags = merge(
@@ -98,8 +99,8 @@ resource "aws_instance" "nat_instance" {
 }
 
 resource "aws_eip" "nat_instance" {
-  count = local.enabled ? local.nat_instance_eip_count : 0
-  vpc   = true
+  count  = local.enabled ? local.nat_instance_eip_count : 0
+  domain = "vpc"
   tags = merge(
     module.nat_instance_label.tags,
     {
@@ -114,14 +115,14 @@ resource "aws_eip" "nat_instance" {
 
 resource "aws_eip_association" "nat_instance" {
   count         = local.enabled ? local.nat_instance_count : 0
-  instance_id   = element(aws_instance.nat_instance.*.id, count.index)
+  instance_id   = element(aws_instance.nat_instance[*].id, count.index)
   allocation_id = element(local.instance_eip_allocations, count.index)
 }
 
 resource "aws_route" "nat_instance" {
-  count          = local.enabled ? local.nat_instance_count : 0
-  route_table_id = element(aws_route_table.private.*.id, count.index)
-  instance_id    = element(aws_instance.nat_instance.*.id, count.index)
+  count                = local.enabled ? local.nat_instance_count : 0
+  route_table_id       = element(aws_route_table.private[*].id, count.index)
+  network_interface_id = element(aws_instance.nat_instance[*].primary_network_interface_id, count.index)
   # Lab/demo CIDR: restrict this to trusted networks before production use.
   destination_cidr_block = "0.0.0.0/0"
   depends_on             = [aws_route_table.private]
