@@ -87,3 +87,7 @@ cd infra-organization/master
 cd infra-organization
 terragrunt run-all apply
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
