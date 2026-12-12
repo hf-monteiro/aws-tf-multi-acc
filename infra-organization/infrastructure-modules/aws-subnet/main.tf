@@ -10,7 +10,6 @@ data "aws_availability_zones" "available" {
 
 module "utils" {
   source = "../../infrastructure-modules/aws-utils"
-  region = "us-east-1"
 }
 
 locals {
