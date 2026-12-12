@@ -85,7 +85,7 @@ infra-organization/
 cd infra-organization/master
 ./init.sh -a <access_key> -s <secret_key> -k <keybase_profile> [-u <user_name>]
 ```
-The script applies `organization` with local state, moves the state to S3, creates the temporary admin, applies the security, prod, stage and shared stacks with the admin's keys, and prints the console sign-in and switch-role URLs. With `-u`, it also creates a one-time console password for that user. Pass `-l` on later runs to skip the local-state step.
+The script applies `organization` with local state (copying `organization/overrides/backend_local_override.tf.tmpl` into place), migrates that state to S3, creates the temporary admin, applies the security, prod, stage, dev and shared stacks with the admin's keys, and prints the console sign-in and switch-role URLs. With `-u`, it also creates a one-time console password for that user. Pass `-l` on later runs to skip the local-state step.
 
 3. After bootstrap, apply changes to account stacks with Terragrunt (account stacks depend on `security`):
 ```shell
@@ -93,8 +93,6 @@ cd infra-organization/infrastructure-live
 terragrunt run-all plan
 terragrunt run-all apply
 ```
-
-Known issues in `init.sh`: it copies `overrides/backend_local_override.tf`, which is not in the repository, so the first run stops at that step; it runs `terragrunt init` but not `apply` for the dev account; and `set -x` echoes the access keys passed on the command line.
 
 ## License
 

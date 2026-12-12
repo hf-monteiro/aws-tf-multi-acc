@@ -1,0 +1,6 @@
+# Copied to ../backend_local_override.tf by master/init.sh for the first
+# organization apply, so Terraform uses local state before the S3 bucket and
+# TerragruntAdministrator role exist. init.sh deletes the copy afterwards.
+terraform {
+  backend "local" {}
+}

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e -x
+set -e
 
 DEFAULT_REGION='us-east-1'
 
@@ -86,7 +86,7 @@ if [[ -n "${SKIP_LOCAL_STATE}" ]]; then
     unset "TG_AWS_ACCT"
 else
     echo "=== RUNNING LOCAL STATE CONFIGURATION OF THE ORGANIZATION ==="
-    cp overrides/backend_local_override.tf .
+    cp overrides/backend_local_override.tf.tmpl backend_local_override.tf
     terragrunt init --terragrunt-config terragrunt-local.hcl
     terragrunt apply --terragrunt-config terragrunt-local.hcl
     SECURITY_AWS_ACCT=$(terraform output security_acct_id)
@@ -95,7 +95,7 @@ else
     rm ./backend_local_override.tf || true
     sleep 10 # SLEEP APRA AS POLÍTICAS FAZEREM EFEITO
     export "TG_AWS_ACCT=${SECURITY_AWS_ACCT}"
-    terragrunt init
+    terragrunt init -migrate-state -force-copy
     unset "TG_AWS_ACCT"
 fi
 MASTER_ALIAS=$(terraform output account_alias)
@@ -130,6 +130,7 @@ STAGE_ALIAS=$(terraform output account_alias)
 popd
 pushd ../infrastructure-live/dev
 terragrunt init
+terragrunt apply
 DEV_ALIAS=$(terraform output account_alias)
 popd
 pushd ../infrastructure-live/shared
