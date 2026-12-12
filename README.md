@@ -1,5 +1,7 @@
 # AWS Multi-Account Foundation
 
+[![CI](https://github.com/hf-monteiro/aws-tf-multi-acc/actions/workflows/ci.yml/badge.svg)](https://github.com/hf-monteiro/aws-tf-multi-acc/actions/workflows/ci.yml)
+
 Terraform and Terragrunt patterns for building an AWS Organizations-based multi-account foundation. Covers account separation, shared networking with Transit Gateway, security-account IAM management, cross-account roles, remote state, and reusable VPC/subnet building blocks.
 
 ## Architecture

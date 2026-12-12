@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TERRAFORM_VERSION: 1.17.0
+  TFLINT_VERSION: v0.65.0
+
+jobs:
+  fmt:
+    name: terraform fmt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+      - run: terraform fmt -check -recursive -diff
+
+  validate:
+    name: validate (${{ matrix.dir }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        dir:
+          - infra-organization/infrastructure-live/dev
+          - infra-organization/infrastructure-live/prod
+          - infra-organization/infrastructure-live/security
+          - infra-organization/infrastructure-live/shared
+          - infra-organization/infrastructure-live/stage
+          - infra-organization/infrastructure-modules/assume-role-policy
+          - infra-organization/infrastructure-modules/aws-subnet
+          - infra-organization/infrastructure-modules/aws-utils
+          - infra-organization/infrastructure-modules/aws-vpc
+          - infra-organization/infrastructure-modules/cross-account-role
+          - infra-organization/infrastructure-modules/iam-user-group
+          - infra-organization/infrastructure-modules/subnet_route
+          - infra-organization/infrastructure-modules/transit_gateway
+          - infra-organization/infrastructure-modules/transit_gateway_route
+          - infra-organization/master/organization
+          - infra-organization/master/temp-admin
+          - infra-organization/utility/one-time-login
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+
+  tflint:
+    name: tflint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: ${{ env.TFLINT_VERSION }}
+      - run: tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
